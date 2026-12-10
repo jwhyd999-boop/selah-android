@@ -68,6 +68,7 @@ import com.resonate.player.R
 import com.resonate.player.data.repo.ScanState
 import com.resonate.player.ui.components.MiniPlayer
 import com.resonate.player.ui.components.Responsive
+import com.resonate.player.ui.components.GlassSurface
 import com.resonate.player.ui.home.HomeScreen
 import com.resonate.player.ui.library.LibraryScanViewModel
 import com.resonate.player.ui.library.LibraryScreen
@@ -231,36 +232,45 @@ private fun MainScaffold(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ResonateTheme.colors.surface)
                     .navigationBarsPadding(),
             ) {
                 ScanBanner()
-                MiniPlayer(
-                    viewModel = playbackViewModel,
-                    onExpand = onExpandPlayer,
-                )
-                Row(
+                GlassSurface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(72.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                    elevation = 14.dp,
                 ) {
-                    tabs.forEach { tab ->
-                        val selected = currentDestination?.hasRoute(tab.routeClass) == true
-                        TabItem(
-                            tab = tab,
-                            selected = selected,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MiniPlayer(
+                            viewModel = playbackViewModel,
+                            onExpand = onExpandPlayer,
                         )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(72.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            tabs.forEach { tab ->
+                                val selected = currentDestination?.hasRoute(tab.routeClass) == true
+                                TabItem(
+                                    tab = tab,
+                                    selected = selected,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        navController.navigate(tab.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
             }
