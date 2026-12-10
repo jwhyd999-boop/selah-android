@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,12 +61,45 @@ fun HomeScreen(
             .statusBarsPadding(),
     ) {
         item(key = "header", contentType = "header") {
-            Text(
-                text = stringResource(R.string.tab_home),
-                style = ResonateTheme.type.displaySm,
-                color = ResonateTheme.colors.bone,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .background(
+                        brush = Brush.linearGradient(
+                            listOf(
+                                ResonateTheme.colors.accent.copy(alpha = 0.18f),
+                                ResonateTheme.colors.surfaceRaised.copy(alpha = 0.86f),
+                            )
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                ResonateTheme.colors.bone.copy(alpha = 0.18f),
+                                ResonateTheme.colors.accent.copy(alpha = 0.08f),
+                            )
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                    )
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+            ) {
+                Column {
+                    Text(
+                        text = "SELAH",
+                        style = ResonateTheme.type.caption,
+                        color = ResonateTheme.colors.accent,
+                    )
+                    Text(
+                        text = stringResource(R.string.tab_home),
+                        style = ResonateTheme.type.displayLg,
+                        color = ResonateTheme.colors.bone,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
         }
         item(key = "shuffle", contentType = "shuffle") {
             Button(
@@ -184,7 +222,22 @@ private fun SongCardRow(
             Column(
                 modifier = Modifier
                     .width(140.dp)
-                    .clickable { onSongClick(song) },
+                    .background(
+                        color = ResonateTheme.colors.surfaceRaised.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                ResonateTheme.colors.bone.copy(alpha = 0.12f),
+                                ResonateTheme.colors.accent.copy(alpha = 0.06f),
+                            )
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                    .clickable { onSongClick(song) }
+                    .padding(8.dp),
             ) {
                 ArtworkImage(
                     uri = song.artworkUri,

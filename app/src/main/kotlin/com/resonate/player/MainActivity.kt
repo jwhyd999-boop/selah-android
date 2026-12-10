@@ -8,6 +8,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.resonate.player.ui.RootScaffold
@@ -43,21 +47,26 @@ class MainActivity : ComponentActivity() {
                 amoledBlack = prefs.amoledBlack,
                 materialYou = prefs.materialYou,
             ) {
-                val playbackViewModel: PlaybackViewModel = hiltViewModel()
-                val command by launchCommand.collectAsStateWithLifecycle()
-                LaunchedEffect(command) {
-                    when (val cmd = command) {
-                        is LaunchCommand.PlayUri -> playbackViewModel.playExternal(cmd.uri)
-                        LaunchCommand.ShuffleAll -> playbackViewModel.shuffleAll()
-                        LaunchCommand.Continue -> playbackViewModel.play()
-                        null -> Unit
+                val locale = LocalConfiguration.current.locales[0]
+                val layoutDirection =
+                    if (locale.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
+                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                    val playbackViewModel: PlaybackViewModel = hiltViewModel()
+                    val command by launchCommand.collectAsStateWithLifecycle()
+                    LaunchedEffect(command) {
+                        when (val cmd = command) {
+                            is LaunchCommand.PlayUri -> playbackViewModel.playExternal(cmd.uri)
+                            LaunchCommand.ShuffleAll -> playbackViewModel.shuffleAll()
+                            LaunchCommand.Continue -> playbackViewModel.play()
+                            null -> Unit
+                        }
+                        launchCommand.value = null
                     }
-                    launchCommand.value = null
-                }
 
-                val scanViewModel: LibraryScanViewModel = hiltViewModel()
-                PermissionGate(onGranted = scanViewModel::onPermissionGranted) {
-                    RootScaffold()
+                    val scanViewModel: LibraryScanViewModel = hiltViewModel()
+                    PermissionGate(onGranted = scanViewModel::onPermissionGranted) {
+                        RootScaffold()
+                    }
                 }
             }
         }
